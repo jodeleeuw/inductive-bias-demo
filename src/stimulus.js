@@ -96,7 +96,7 @@ export function generateRandomStimulus(minRadius = 20, maxRadius = 80, minDensit
 export function generateAllStimuli() {
   const stimuli = [];
   const radiusValues = [20, 40, 60, 80];
-  const densityValues = [0.4, 0.6, 0.75, 0.9];
+  const densityValues = [0.4, 0.53, 0.66, 0.8];
 
   let id = 0;
   for (const radius of radiusValues) {

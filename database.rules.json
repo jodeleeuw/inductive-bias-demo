@@ -2,15 +2,43 @@
   "rules": {
     "chains": {
       ".read": true,
-      ".write": true
+      // Allow deleting all chains
+      ".write": "!newData.exists()",
+
+      "$chainId": {
+        // Allow creating new chains or deleting existing chains
+        ".write": "(!data.exists() && newData.hasChildren(['id', 'createdAt', 'status'])) || (data.exists() && !newData.exists())",
+
+        "participants": {
+          "$participantId": {
+            // Allow creating participant or deleting it
+            ".write": "(!data.exists() && newData.hasChildren(['id', 'startTime', 'trainingStimuli'])) || (data.exists() && !newData.exists())",
+
+            "completedAt": {
+              // Allow setting completedAt once
+              ".write": "!data.exists() && newData.isNumber()"
+            },
+
+            "classifications": {
+              "$stimId": {
+                // Allow writing classification data with required fields
+                ".write": "!data.exists() && newData.hasChildren(['svg', 'radius', 'density', 'category', 'timestamp']) && newData.child('radius').isNumber() && newData.child('density').isNumber() && (newData.child('category').val() == 'A' || newData.child('category').val() == 'B') && newData.child('timestamp').isNumber()"
+              }
+            }
+          }
+        }
+      }
     },
+
     "queue": {
       ".read": true,
-      ".write": true
-    },
-    "participants": {
-      ".read": true,
-      ".write": true
+      // Allow deleting all queue entries
+      ".write": "!newData.exists()",
+
+      "$queueId": {
+        // Allow creating queue entries, updating heartbeat/status, or deleting
+        ".write": "(!data.exists() && newData.hasChildren(['participantId', 'chainId', 'joinedAt', 'status', 'lastHeartbeat'])) || (data.exists() && (newData.child('lastHeartbeat').isNumber() || newData.child('status').val() == 'active' || !newData.exists()))"
+      }
     }
   }
 }

@@ -79,31 +79,54 @@ export async function runExperiment(participantId, chainId, chain, onComplete) {
   const categoryA = trainingStimuli.filter(s => s.category === 'A');
   const categoryB = trainingStimuli.filter(s => s.category === 'B');
 
-  // Training phase - show all examples at once
-  const trainingDisplay = {
+  // Training phase - show examples one at a time
+  const trainingTrials = [];
+
+  // Show all Category A examples
+  categoryA.forEach((stim, index) => {
+    trainingTrials.push({
+      type: htmlButtonResponse,
+      stimulus: `
+        <div style="text-align: center; padding: 20px;">
+          <h2>Category A</h2>
+          <p>Example ${index + 1} of ${categoryA.length}</p>
+          <div style="margin: 30px 0;">
+            ${stim.svg}
+          </div>
+        </div>
+      `,
+      choices: ['Next']
+    });
+  });
+
+  // Show all Category B examples
+  categoryB.forEach((stim, index) => {
+    trainingTrials.push({
+      type: htmlButtonResponse,
+      stimulus: `
+        <div style="text-align: center; padding: 20px;">
+          <h2>Category B</h2>
+          <p>Example ${index + 1} of ${categoryB.length}</p>
+          <div style="margin: 30px 0;">
+            ${stim.svg}
+          </div>
+        </div>
+      `,
+      choices: ['Next']
+    });
+  });
+
+  // Instructions before test phase
+  const testInstructions = {
     type: htmlButtonResponse,
     stimulus: `
-      <div style="max-width: 95%; margin: 0 auto; padding: 10px;">
-        <h2 style="text-align: center; margin-bottom: 20px;">Study these examples carefully</h2>
-
-        <div style="margin-bottom: 30px;">
-          <h3 style="text-align: center; background: #e3f2fd; padding: 10px; margin: 10px 0;">Category A</h3>
-          <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 15px; justify-items: center;">
-            ${categoryA.map(stim => `<div style="text-align: center;">${stim.svg}</div>`).join('')}
-          </div>
-        </div>
-
-        <div style="margin-bottom: 20px;">
-          <h3 style="text-align: center; background: #fff3e0; padding: 10px; margin: 10px 0;">Category B</h3>
-          <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 15px; justify-items: center;">
-            ${categoryB.map(stim => `<div style="text-align: center;">${stim.svg}</div>`).join('')}
-          </div>
-        </div>
-
-        <p style="text-align: center; margin-top: 30px;">When you're ready to begin classifying new images, click Continue.</p>
+      <div style="text-align: center; padding: 20px;">
+        <h2>Ready to Begin</h2>
+        <p>Now you'll classify new images into Category A or Category B.</p>
+        <p>Use what you learned from the examples.</p>
       </div>
     `,
-    choices: ['Continue to Test Phase']
+    choices: ['Start Classifying']
   };
 
   const testTrials = testStimuli.map((stim, index) => ({
@@ -146,28 +169,25 @@ export async function runExperiment(participantId, chainId, chain, onComplete) {
   // Create timeline
   const timeline = [
     welcome,
-    trainingDisplay,
+    ...trainingTrials,
+    testInstructions,
     ...testTrials,
     thankYou
   ];
 
-  // Save participant info
+  // Save participant info including training stimuli metadata
   const participantRef = ref(database, `chains/${chainId}/participants/${participantId}`);
   await set(participantRef, {
     id: participantId,
     startTime: Date.now(),
-    trainingStimuli: trainingStimuli.map(s => ({ id: s.id, category: s.category }))
+    trainingStimuli: trainingStimuli.map(s => ({
+      id: s.id,
+      category: s.category,
+      radius: s.radius,
+      density: s.density,
+      svg: s.svg
+    }))
   });
-
-  // Save training stimuli as classifications (they already have categories)
-  for (const stim of trainingStimuli) {
-    const classificationRef = ref(database, `chains/${chainId}/participants/${participantId}/classifications/${stim.id}`);
-    await set(classificationRef, {
-      ...stim,
-      timestamp: Date.now(),
-      isTraining: true
-    });
-  }
 
   // Run experiment
   await jsPsych.run(timeline);
