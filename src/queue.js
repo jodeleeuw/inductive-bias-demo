@@ -42,7 +42,8 @@ export async function joinQueue(participantId) {
 
     for (const chain of activeChains) {
       const participantCount = Object.keys(chain.participants || {}).length;
-      const queueCount = Object.values(queue).filter(q => q.chainId === chain.id).length;
+      // Only count waiting queue entries (not active ones, as they're already counted in participants)
+      const queueCount = Object.values(queue).filter(q => q.chainId === chain.id && q.status === 'waiting').length;
       const totalCount = participantCount + queueCount;
 
       if (totalCount < MAX_CHAIN_SIZE) {
