@@ -1,0 +1,22 @@
+{
+  "name": "inductive-bias-demo",
+  "version": "1.0.0",
+  "description": "An experiment to show human inductive biases in classification",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview",
+    "emulators": "firebase emulators:start",
+    "emulators:export": "firebase emulators:export ./emulator-data",
+    "emulators:import": "firebase emulators:start --import ./emulator-data"
+  },
+  "dependencies": {
+    "@jspsych/plugin-html-button-response": "^2.0.0",
+    "@jspsych/plugin-html-keyboard-response": "^2.0.0",
+    "firebase": "^10.7.1",
+    "jspsych": "^8.2.0"
+  },
+  "devDependencies": {
+    "vite": "^5.0.8"
+  }
+}

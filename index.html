@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="mobile-web-app-capable" content="yes">
+    <title>Inductive Bias Classification Experiment</title>
+    <link href="https://unpkg.com/jspsych@8.2.0/css/jspsych.css" rel="stylesheet" type="text/css" />
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        html, body {
+            margin: 0;
+            padding: 0;
+            width: 100%;
+            height: 100%;
+            overflow-x: hidden;
+            font-family: Arial, sans-serif;
+            -webkit-text-size-adjust: 100%;
+        }
+
+        #app {
+            width: 100%;
+            min-height: 100vh;
+            overflow-y: auto;
+        }
+
+        #jspsych-target {
+            width: 100%;
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .queue-message {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            min-height: 100vh;
+            text-align: center;
+            padding: 20px;
+        }
+
+        .stimulus-container {
+            display: flex;
+            gap: 20px;
+            justify-content: center;
+            flex-wrap: wrap;
+        }
+
+        /* Mobile-friendly jsPsych adjustments */
+        .jspsych-content {
+            max-width: 95% !important;
+            width: 100% !important;
+        }
+
+        .jspsych-btn {
+            padding: 12px 24px !important;
+            font-size: 16px !important;
+            margin: 8px !important;
+            min-height: 44px !important;
+            min-width: 120px !important;
+            touch-action: manipulation;
+        }
+
+        @media (max-width: 768px) {
+            h1 {
+                font-size: 1.5em;
+            }
+
+            h2 {
+                font-size: 1.3em;
+            }
+
+            h3 {
+                font-size: 1.1em;
+            }
+
+            .jspsych-btn {
+                font-size: 18px !important;
+                padding: 14px 20px !important;
+                width: 100%;
+                max-width: 300px;
+                margin: 10px auto !important;
+            }
+
+            .jspsych-btn-group {
+                display: flex;
+                flex-direction: column;
+                align-items: center;
+                gap: 10px;
+            }
+        }
+
+        /* Prevent zoom on double-tap */
+        button, a {
+            touch-action: manipulation;
+        }
+    </style>
+</head>
+<body>
+    <div id="app"></div>
+    <script type="module" src="/src/main.js"></script>
+</body>
+</html>

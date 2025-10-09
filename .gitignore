@@ -119,6 +119,12 @@ dist
 # Firebase cache directory
 .firebase/
 
+# Firebase emulator data
+emulator-data/
+ui-debug.log
+firebase-debug.log
+database-debug.log
+
 # TernJS port file
 .tern-port
 

@@ -1,0 +1,16 @@
+{
+  "rules": {
+    "chains": {
+      ".read": true,
+      ".write": true
+    },
+    "queue": {
+      ".read": true,
+      ".write": true
+    },
+    "participants": {
+      ".read": true,
+      ".write": true
+    }
+  }
+}
