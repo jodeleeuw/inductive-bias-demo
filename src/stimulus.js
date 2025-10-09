@@ -6,38 +6,63 @@
  * @param {number} height - SVG height
  * @returns {string} SVG string
  */
-export function generateStimulus(numCircles, numStripes, width = 200, height = 240) {
-  const cardPadding = 10;
-  const circleRadius = 30;
-  const circleSpacing = 70;
-
-  // Calculate layout for circles in a vertical arrangement
-  const totalHeight = numCircles * circleSpacing;
-  const startY = (height - totalHeight) / 2 + circleSpacing / 2;
+export function generateStimulus(numCircles, numStripes, width = 200, height = 200) {
+  const circleRadius = 28;
   const centerX = width / 2;
+  const centerY = height / 2;
+
+  // Define circle positions based on count
+  let circlePositions = [];
+
+  if (numCircles === 1) {
+    // 1 circle: centered
+    circlePositions = [{ x: centerX, y: centerY }];
+  } else if (numCircles === 2) {
+    // 2 circles: vertical line
+    const spacing = 45;
+    circlePositions = [
+      { x: centerX, y: centerY - spacing },
+      { x: centerX, y: centerY + spacing }
+    ];
+  } else if (numCircles === 3) {
+    // 3 circles: triangle (centered)
+    const spacing = 50;
+    circlePositions = [
+      { x: centerX, y: centerY - spacing * 0.6 },
+      { x: centerX - spacing * 0.6, y: centerY + spacing * 0.4 },
+      { x: centerX + spacing * 0.6, y: centerY + spacing * 0.4 }
+    ];
+  } else if (numCircles === 4) {
+    // 4 circles: square
+    const spacing = 45;
+    circlePositions = [
+      { x: centerX - spacing, y: centerY - spacing },
+      { x: centerX + spacing, y: centerY - spacing },
+      { x: centerX - spacing, y: centerY + spacing },
+      { x: centerX + spacing, y: centerY + spacing }
+    ];
+  }
 
   let circles = [];
 
-  // Generate circles with stripes
-  for (let i = 0; i < numCircles; i++) {
-    const cy = startY + i * circleSpacing;
-
+  // Generate circles with stripes at defined positions
+  for (const pos of circlePositions) {
     // Draw circle outline
-    circles.push(`<circle cx="${centerX}" cy="${cy}" r="${circleRadius}" fill="white" stroke="black" stroke-width="2"/>`);
+    circles.push(`<circle cx="${pos.x}" cy="${pos.y}" r="${circleRadius}" fill="white" stroke="black" stroke-width="2"/>`);
 
     // Draw horizontal stripes
     if (numStripes > 0) {
       const stripeSpacing = (circleRadius * 2) / (numStripes + 1);
 
       for (let s = 1; s <= numStripes; s++) {
-        const stripeY = cy - circleRadius + s * stripeSpacing;
+        const stripeY = pos.y - circleRadius + s * stripeSpacing;
 
         // Calculate stripe endpoints (where they intersect the circle)
-        const dy = stripeY - cy;
+        const dy = stripeY - pos.y;
         const dx = Math.sqrt(circleRadius * circleRadius - dy * dy);
 
-        const x1 = centerX - dx;
-        const x2 = centerX + dx;
+        const x1 = pos.x - dx;
+        const x2 = pos.x + dx;
 
         circles.push(`<line x1="${x1}" y1="${stripeY}" x2="${x2}" y2="${stripeY}" stroke="black" stroke-width="2"/>`);
       }

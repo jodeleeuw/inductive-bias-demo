@@ -242,15 +242,20 @@ export function startHeartbeat(queueId) {
   const heartbeatRef = ref(database, `queue/${queueId}/lastHeartbeat`);
 
   // Update heartbeat immediately
-  set(heartbeatRef, Date.now());
+  const timestamp = Date.now();
+  console.log(`[Heartbeat] Starting for ${queueId} at ${timestamp}`);
+  set(heartbeatRef, timestamp);
 
   // Set up interval to update heartbeat
   const intervalId = setInterval(() => {
-    set(heartbeatRef, Date.now());
+    const newTimestamp = Date.now();
+    console.log(`[Heartbeat] Updating ${queueId} at ${newTimestamp}`);
+    set(heartbeatRef, newTimestamp);
   }, HEARTBEAT_INTERVAL);
 
   // Return cleanup function
   return () => {
+    console.log(`[Heartbeat] Stopping for ${queueId}`);
     clearInterval(intervalId);
   };
 }
@@ -267,19 +272,23 @@ export async function cleanupAbandoned() {
   const now = Date.now();
   const toRemove = [];
 
+  console.log(`[Cleanup] Checking ${Object.keys(queue).length} queue entries`);
+
   for (const [queueId, entry] of Object.entries(queue)) {
     const timeSinceHeartbeat = now - (entry.lastHeartbeat || entry.joinedAt);
 
-    console.log(`Checking queue entry ${entry.participantId}: ${timeSinceHeartbeat}ms since heartbeat (threshold: ${TIMEOUT_THRESHOLD}ms)`);
+    console.log(`[Cleanup] Entry ${entry.participantId}: ${timeSinceHeartbeat}ms since heartbeat (threshold: ${TIMEOUT_THRESHOLD}ms, status: ${entry.status})`);
 
     if (timeSinceHeartbeat > TIMEOUT_THRESHOLD) {
       toRemove.push({ queueId, entry });
     }
   }
 
+  console.log(`[Cleanup] Found ${toRemove.length} abandoned entries to remove`);
+
   // Remove abandoned entries
   for (const { queueId, entry } of toRemove) {
-    console.log(`Cleaning up abandoned queue entry: ${entry.participantId}`);
+    console.log(`[Cleanup] Removing abandoned queue entry: ${entry.participantId}`);
     await remove(ref(database, `queue/${queueId}`));
 
     // If they had started the experiment but didn't complete, remove their incomplete data
@@ -292,8 +301,12 @@ export async function cleanupAbandoned() {
 
     // Only remove if they didn't complete
     if (participant && !participant.completedAt) {
-      console.log(`Removing incomplete participant data: ${participantId}`);
+      console.log(`[Cleanup] Removing incomplete participant data: ${participantId}`);
       await remove(participantRef);
+    } else if (participant && participant.completedAt) {
+      console.log(`[Cleanup] Participant ${participantId} completed, keeping data`);
+    } else {
+      console.log(`[Cleanup] No participant data found for ${participantId}`);
     }
   }
 
