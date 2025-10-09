@@ -1,69 +1,54 @@
 /**
- * Generate SVG stimulus with variable size and texture
- * @param {number} radius - Circle radius (controls size)
- * @param {number} density - Crosshatch line density (0-1, controls texture)
+ * Generate SVG stimulus card with variable number of circles and stripes
+ * @param {number} numCircles - Number of circles on the card (1-4)
+ * @param {number} numStripes - Number of stripes in each circle (1-4)
  * @param {number} width - SVG width
  * @param {number} height - SVG height
  * @returns {string} SVG string
  */
-export function generateStimulus(radius, density, width = 200, height = 200) {
+export function generateStimulus(numCircles, numStripes, width = 200, height = 240) {
+  const cardPadding = 10;
+  const circleRadius = 30;
+  const circleSpacing = 70;
+
+  // Calculate layout for circles in a vertical arrangement
+  const totalHeight = numCircles * circleSpacing;
+  const startY = (height - totalHeight) / 2 + circleSpacing / 2;
   const centerX = width / 2;
-  const centerY = height / 2;
 
-  // Generate diagonal crosshatch lines based on density
-  const spacing = Math.max(3, 30 * (1 - density)); // Higher density = smaller spacing
-  const lines = [];
+  let circles = [];
 
-  // Diagonal lines (top-left to bottom-right: /)
-  for (let offset = -radius * 2; offset <= radius * 2; offset += spacing) {
-    const linePoints = [];
+  // Generate circles with stripes
+  for (let i = 0; i < numCircles; i++) {
+    const cy = startY + i * circleSpacing;
 
-    // Generate points along the diagonal line
-    for (let t = -radius; t <= radius; t += 1) {
-      const x = t;
-      const y = t + offset;
+    // Draw circle outline
+    circles.push(`<circle cx="${centerX}" cy="${cy}" r="${circleRadius}" fill="white" stroke="black" stroke-width="2"/>`);
 
-      // Check if point is within circle
-      const distFromCenter = Math.sqrt(x * x + y * y);
-      if (distFromCenter <= radius) {
-        linePoints.push({ x: centerX + x, y: centerY + y });
+    // Draw horizontal stripes
+    if (numStripes > 0) {
+      const stripeSpacing = (circleRadius * 2) / (numStripes + 1);
+
+      for (let s = 1; s <= numStripes; s++) {
+        const stripeY = cy - circleRadius + s * stripeSpacing;
+
+        // Calculate stripe endpoints (where they intersect the circle)
+        const dy = stripeY - cy;
+        const dx = Math.sqrt(circleRadius * circleRadius - dy * dy);
+
+        const x1 = centerX - dx;
+        const x2 = centerX + dx;
+
+        circles.push(`<line x1="${x1}" y1="${stripeY}" x2="${x2}" y2="${stripeY}" stroke="black" stroke-width="2"/>`);
       }
-    }
-
-    if (linePoints.length >= 2) {
-      const start = linePoints[0];
-      const end = linePoints[linePoints.length - 1];
-      lines.push(`<line x1="${start.x}" y1="${start.y}" x2="${end.x}" y2="${end.y}" stroke="black" stroke-width="1"/>`);
-    }
-  }
-
-  // Diagonal lines (top-right to bottom-left: \)
-  for (let offset = -radius * 2; offset <= radius * 2; offset += spacing) {
-    const linePoints = [];
-
-    // Generate points along the diagonal line
-    for (let t = -radius; t <= radius; t += 1) {
-      const x = t;
-      const y = -t + offset;
-
-      // Check if point is within circle
-      const distFromCenter = Math.sqrt(x * x + y * y);
-      if (distFromCenter <= radius) {
-        linePoints.push({ x: centerX + x, y: centerY + y });
-      }
-    }
-
-    if (linePoints.length >= 2) {
-      const start = linePoints[0];
-      const end = linePoints[linePoints.length - 1];
-      lines.push(`<line x1="${start.x}" y1="${start.y}" x2="${end.x}" y2="${end.y}" stroke="black" stroke-width="1"/>`);
     }
   }
 
   const svg = `
     <svg width="${width}" height="${height}" xmlns="http://www.w3.org/2000/svg">
-      <circle cx="${centerX}" cy="${centerY}" r="${radius}" fill="none" stroke="black" stroke-width="2"/>
-      ${lines.join('\n')}
+      <rect x="5" y="5" width="${width - 10}" height="${height - 10}"
+            fill="white" stroke="black" stroke-width="3" rx="10"/>
+      ${circles.join('\n')}
     </svg>
   `;
 
@@ -72,39 +57,39 @@ export function generateStimulus(radius, density, width = 200, height = 200) {
 
 /**
  * Generate a random stimulus
- * @param {number} minRadius - Minimum circle radius
- * @param {number} maxRadius - Maximum circle radius
- * @param {number} minDensity - Minimum texture density (0-1)
- * @param {number} maxDensity - Maximum texture density (0-1)
+ * @param {number} minCircles - Minimum number of circles (1-4)
+ * @param {number} maxCircles - Maximum number of circles (1-4)
+ * @param {number} minStripes - Minimum number of stripes (1-4)
+ * @param {number} maxStripes - Maximum number of stripes (1-4)
  * @returns {object} Stimulus object with SVG and parameters
  */
-export function generateRandomStimulus(minRadius = 20, maxRadius = 80, minDensity = 0.4, maxDensity = 0.9) {
-  const radius = Math.random() * (maxRadius - minRadius) + minRadius;
-  const density = Math.random() * (maxDensity - minDensity) + minDensity;
+export function generateRandomStimulus(minCircles = 1, maxCircles = 4, minStripes = 1, maxStripes = 4) {
+  const numCircles = Math.floor(Math.random() * (maxCircles - minCircles + 1)) + minCircles;
+  const numStripes = Math.floor(Math.random() * (maxStripes - minStripes + 1)) + minStripes;
 
   return {
-    svg: generateStimulus(radius, density),
-    radius,
-    density
+    svg: generateStimulus(numCircles, numStripes),
+    numCircles,
+    numStripes
   };
 }
 
 /**
- * Generate all 16 stimuli on a 4x4 grid (4 radius values x 4 density values)
+ * Generate all 16 stimuli on a 4x4 grid (4 circle values x 4 stripe values)
  * @returns {array} Array of all 16 stimulus objects
  */
 export function generateAllStimuli() {
   const stimuli = [];
-  const radiusValues = [20, 40, 60, 80];
-  const densityValues = [0.4, 0.53, 0.66, 0.8];
+  const circleValues = [1, 2, 3, 4];
+  const stripeValues = [1, 2, 3, 4];
 
   let id = 0;
-  for (const radius of radiusValues) {
-    for (const density of densityValues) {
+  for (const numCircles of circleValues) {
+    for (const numStripes of stripeValues) {
       stimuli.push({
-        svg: generateStimulus(radius, density),
-        radius,
-        density,
+        svg: generateStimulus(numCircles, numStripes),
+        numCircles,
+        numStripes,
         id: `stim_${id++}`
       });
     }

@@ -22,7 +22,7 @@
             "classifications": {
               "$stimId": {
                 // Allow writing classification data with required fields
-                ".write": "!data.exists() && newData.hasChildren(['svg', 'radius', 'density', 'category', 'timestamp']) && newData.child('radius').isNumber() && newData.child('density').isNumber() && (newData.child('category').val() == 'A' || newData.child('category').val() == 'B') && newData.child('timestamp').isNumber()"
+                ".write": "!data.exists() && newData.hasChildren(['svg', 'numCircles', 'numStripes', 'category', 'timestamp']) && newData.child('numCircles').isNumber() && newData.child('numStripes').isNumber() && (newData.child('category').val() == 'A' || newData.child('category').val() == 'B') && newData.child('timestamp').isNumber()"
               }
             }
           }

@@ -282,7 +282,7 @@ function renderGridVisualization(classifications) {
   // Create a map of stimulus ID to category
   const categoryMap = {};
   for (const classification of Object.values(classifications)) {
-    categoryMap[`${classification.radius}_${classification.density}`] = classification.category;
+    categoryMap[`${classification.numCircles}_${classification.numStripes}`] = classification.category;
   }
 
   let html = `
@@ -303,7 +303,7 @@ function renderGridVisualization(classifications) {
 
   // Render all 16 stimuli in grid order (4x4)
   for (const stim of allStimuli) {
-    const key = `${stim.radius}_${stim.density}`;
+    const key = `${stim.numCircles}_${stim.numStripes}`;
     const category = categoryMap[key];
 
     let borderColor = '#bdc3c7';
@@ -329,7 +329,7 @@ function renderGridVisualization(classifications) {
         ${stim.svg}
         ${category ? `<div style="margin-top: 8px; font-weight: bold; font-size: 18px; color: ${category === 'A' ? '#3498db' : '#e74c3c'};">${category}</div>` : '<div style="margin-top: 8px; font-size: 14px; color: #95a5a6;">-</div>'}
         <div style="font-size: 11px; color: #95a5a6; margin-top: 4px;">
-          R:${stim.radius} D:${stim.density.toFixed(2)}
+          ${stim.numCircles} circle${stim.numCircles !== 1 ? 's' : ''} · ${stim.numStripes} stripe${stim.numStripes !== 1 ? 's' : ''}
         </div>
       </div>
     `;

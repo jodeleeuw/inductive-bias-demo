@@ -183,8 +183,8 @@ export async function runExperiment(participantId, chainId, chain, onComplete) {
     trainingStimuli: trainingStimuli.map(s => ({
       id: s.id,
       category: s.category,
-      radius: s.radius,
-      density: s.density,
+      numCircles: s.numCircles,
+      numStripes: s.numStripes,
       svg: s.svg
     }))
   });
