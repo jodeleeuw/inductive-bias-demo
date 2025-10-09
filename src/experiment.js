@@ -82,6 +82,17 @@ export async function runExperiment(participantId, chainId, chain, onComplete) {
   // Training phase - show examples one at a time
   const trainingTrials = [];
 
+  // Intro screen for Category A
+  trainingTrials.push({
+    type: htmlButtonResponse,
+    stimulus: `
+      <div style="text-align: center; padding: 20px;">
+        <h2>First you will see cards from Category A</h2>
+      </div>
+    `,
+    choices: ['Continue']
+  });
+
   // Show all Category A examples
   categoryA.forEach((stim, index) => {
     trainingTrials.push({
@@ -97,6 +108,17 @@ export async function runExperiment(participantId, chainId, chain, onComplete) {
       `,
       choices: ['Next']
     });
+  });
+
+  // Intro screen for Category B
+  trainingTrials.push({
+    type: htmlButtonResponse,
+    stimulus: `
+      <div style="text-align: center; padding: 20px;">
+        <h2>Now you will see cards from Category B</h2>
+      </div>
+    `,
+    choices: ['Continue']
   });
 
   // Show all Category B examples
